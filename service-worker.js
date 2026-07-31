@@ -1,30 +1,25 @@
+const CACHE_NAME = "quiz-offline-v1";
+
 const arquivos = [
-    "/",
-    "index.html",
-    "style.css",
-    "script.js"
+  "./",
+  "./index.html"
 ];
 
-
-self.addEventListener("install", function(event){
-
-    event.waitUntil(
-        caches.open("quiz-cache")
-        .then(cache=>{
-            return cache.addAll(arquivos);
-        })
-    );
-
+self.addEventListener("install", function(event) {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then(function(cache) {
+        return cache.addAll(arquivos);
+      })
+  );
 });
 
 
-self.addEventListener("fetch", function(event){
-
-    event.respondWith(
-        caches.match(event.request)
-        .then(resposta=>{
-            return resposta || fetch(event.request);
-        })
-    );
-
+self.addEventListener("fetch", function(event) {
+  event.respondWith(
+    caches.match(event.request)
+      .then(function(resposta) {
+        return resposta || fetch(event.request);
+      })
+  );
 });

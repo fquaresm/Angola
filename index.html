@@ -143,6 +143,14 @@
         }
     </style>
 </head>
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./service-worker.js")
+  .then(function() {
+    console.log("Modo offline ativado");
+  });
+}
+</script>
 <body>
 
     <div class="container" id="quiz-app">
