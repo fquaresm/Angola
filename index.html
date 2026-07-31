@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz: História de Angola</title>
+    <style>
+        :root {
+            --primary-color: #8b0000;
+            --secondary-color: #f4c430;
+            --dark-color: #1a1a1a;
+            --light-color: #f9f9f9;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1f1c2c, #928DAB);
+            color: var(--dark-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 650px;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #666;
+            font-weight: bold;
+        }
+
+        #question-text {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333;
+            line-height: 1.4;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .option-btn {
+            background-color: var(--light-color);
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: #eaeaea;
+            border-color: #bbb;
+        }
+
+        .option-btn.correct {
+            background-color: #d4edda !important;
+            border-color: #28a745 !important;
+            color: #155724;
+            font-weight: bold;
+        }
+
+        .option-btn.incorrect {
+            background-color: #f8d7da !important;
+            border-color: #dc3545 !important;
+            color: #721c24;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        #feedback-container {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            text-align: center;
+            display: none;
+        }
+
+        #next-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px;
+            width: 100%;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            display: none;
+            transition: background 0.2s;
+        }
+
+        #next-btn:hover {
+            background-color: #600;
+        }
+
+        .score-container {
+            text-align: center;
+        }
+
+        .score-container h2 {
+            color: var(--primary-color);
+            font-size: 28px;
+        }
+
+        .score-container p {
+            font-size: 18px;
+            margin-bottom: 25px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="quiz-app">
+        <h1>História de Angola</h1>
+        
+        <div id="game-area">
+            <div class="quiz-header">
+                <span id="question-counter">Pergunta 1 de 35</span>
+                <span id="score-display">Pontuação: 0</span>
+            </div>
+            
+            <div id="question-text">A carregar pergunta...</div>
+            
+            <div class="options-container" id="options-area">
+                <!-- As opções vão aparecer aqui dinamicamente -->
+            </div>
+
+            <div id="feedback-container"></div>
+            
+            <button id="next-btn" onclick="nextQuestion()">Próxima Pergunta</button>
+        </div>
+    </div>
+
+    <script>
+        // Base de dados completa com as perguntas e respostas geradas
+        const rawQuestions = [
+            {
+                question: "Quais eram os principais reinos existentes no território angolano antes da chegada dos portugueses?",
+                answer: "O Reino do Kongo, o Reino de Ndongo, o Reino de Matamba e o Reino da Lunda, entre outras formações políticas tradicionais.",
+                options: [
+                    "O Reino do Kongo, o Reino de Ndongo, o Reino de Matamba e o Reino da Lunda, entre outras formações políticas tradicionais.",
+                    "Apenas o Império Luba e o Reino de Benguela, sem outras divisões regionais conhecidas.",
+                    "O Reino do Sumbe, o Reino de Huambo e o Império do Planalto Central exclusivamente.",
+                    "O Reino de Luanda, o Reino do Namibe e a Confederação do Cunene unificados."
+                ]
+            },
+            {
+                question: "Em que ano chegou o navegador Diogo Cão à foz do rio Zaire?",
+                answer: "Em 1482.",
+                options: [
+                    "Em 1482.",
+                    "Em 1415.",
+                    "Em 1500.",
+                    "Em 1498."
+                ]
+            },
+            {
+                question: "Quem foi a Rainha Njinga Mbandi?",
+                answer: "Soberana do Ndongo e Matamba no século XVII, figura maior da resistência angolana contra a ocupação colonial portuguesa.",
+                options: [
+                    "Soberana do Ndongo e Matamba no século XVII, figura maior da resistência angolana contra a ocupação colonial portuguesa.",
+                    "A primeira rainha fundadora do Reino do Kongo no século XV.",
+                    "Uma líder camponesa do século XX que combateu na Baixa de Cassanje.",
+                    "Uma princesa exilada que assinou o Tratado de Alvor em 1975."
+                ]
+            },
+            {
+                question: "Em que século teve início o tráfico de escravos a partir do território angolano?",
+                answer: "No século XVI.",
+                options: [
+                    "No século XVI.",
+                    "No século XIV.",
+                    "No século XVIII.",
+                    "No século XIX."
+                ]
+            },
+            {
+                question: "Que cidade foi fundada em 1576 por Paulo Dias de Novais e se tornou o centro do poder colonial português?",
+                answer: "Luanda.",
+                options: [
+                    "Luanda.",
+                    "Benguela.",
+                    "Huambo.",
+                    "Cabinda."
+                ]
+            },
+            {
+                question: "O que ficou decidido na Conferência de Berlim (1884-1885)?",
+                answer: "A partilha colonial de África pelas potências europeias, que consolidou as fronteiras de Angola como colónia portuguesa.",
+                options: [
+                    "A partilha colonial de África pelas potências europeias, que consolidou as fronteiras de Angola como colónia portuguesa.",
+                    "A independência imediata de todos os territórios sob domínio português.",
+                    "A criação da moeda única para a África Central e Austral.",
+                    "A abolição definitiva do comércio de escravos em todo o continente americano."
+                ]
+            },
+            {
+                question: "Quando teve início a luta armada de libertação nacional em Angola?",
+                answer: "Em 4 de Fevereiro de 1961.",
+                options: [
+                    "Em 4 de Fevereiro de 1961.",
+                    "Em 11 de Novembro de 1975.",
+                    "Em 15 de Março de 1961.",
+                    "Em 25 de Abril de 1974."
+                ]
+            },
+            {
+                question: "Que acontecimento marcou o início da luta armada em 4 de Fevereiro de 1961?",
+                answer: "O ataque a instalações coloniais em Luanda, entre elas a Cadeia de São Paulo, com o objetivo de libertar presos políticos.",
+                options: [
+                    "O ataque a instalações coloniais em Luanda, entre elas a Cadeia de São Paulo, com o objetivo de libertar presos políticos.",
+                    "A revolta camponesa nas plantações de algodão da Baixa de Cassanje.",
+                    "A assinatura do Acordo de Alvor em território português.",
+                    "A proclamação da independência nacional na Praça da Independência."
+                ]
+            },
+            {
+                question: "O que representa o massacre da Baixa de Cassanje, em Janeiro de 1961?",
+                answer: "A revolta de trabalhadores camponeses contra a exploração nas fazendas de algodão, duramente reprimida, considerada um dos estopins da luta de libertação.",
+                options: [
+                    "A revolta de trabalhadores camponeses contra a exploração nas fazendas de algodão, duramente reprimida, considerada um dos estopins da luta de libertação.",
+                    "O cerco militar à cidade de Luanda pelas forças da FNLA.",
+                    "O bombardeamento aéreo das bases do MPLA na fronteira leste.",
+                    "A revolta urbana contra o aumento do preço dos alimentos no início do século XX."
+                ]
+            },
+            {
+                question: "Quais foram os três principais movimentos de libertação nacional de Angola?",
+                answer: "O MPLA, a FNLA e a UNITA.",
+                options: [
+                    "O MPLA, a FNLA e a UNITA.",
+                    "O FLEC, o PAIGC e a FRELIMO.",
+                    "O MPLA, o FNLA e o Movimento de 27 de Maio.",
+                    "A UNITA, a FAPA e o Conselho Revolucionário."
+                ]
+            },
+            {
+                question: "Em que ano foi fundado o MPLA?",
+                answer: "Em 1956.",
+                options: [
+                    "Em 1956.",
+                    "Em 1960.",
+                    "Em 1966.",
+                    "Em 1948."
+                ]
+            },
+            {
+                question: "Quem foi o principal fundador e líder histórico da FNLA?",
+                answer: "Holden Roberto.",
+                options: [
+                    "Holden Roberto.",
+                    "Jonas Savimbi.",
+                    "Agostinho Neto.",
+                    "Viriato da Cruz."
+                ]
+            },
+            {
+                question: "Em que ano foi fundada a UNITA e por quem?",
+                answer: "Em 1966, por Jonas Savimbi.",
+                options: [
+                    "Em 1966, por Jonas Savimbi.",
+                    "Em 1956, por Agostinho Neto.",
+                    "Em 1962, por Holden Roberto.",
+                    "Em 1974, por Chipenda."
+                ]
+            },
+            {
+                question: "Quem foi o primeiro Presidente da República de Angola?",
+                answer: "António Agostinho Neto.",
+                options: [
+                    "António Agostinho Neto.",
+                    "José Eduardo dos Santos.",
+                    "João Lourenço.",
+                    "Lúcio Lara."
+                ]
+            },
+            {
+                question: "Em que data foi proclamada a independência de Angola?",
+                answer: "Em 11 de Novembro de 1975.",
+                options: [
+                    "Em 11 de Novembro de 1975.",
+                    "Em 4 de Fevereiro de 1961.",
+                    "Em 15 de Janeiro de 1975.",
+                    "Em 4 de Abril de 2002."
+                ]
+            },
+            {
+                question: "Que acordo internacional estabeleceu as condições e a data da independência de Angola?",
+                answer: "O Acordo de Alvor, assinado em 15 de Janeiro de 1975.",
+                options: [
+                    "O Acordo de Alvor, assinado em 15 de Janeiro de 1975.",
+                    "O Protocolo de Lusaka, assinado em 1994.",
+                    "Os Acordos de Bicesse, assinados em 1991.",
+                    "O Memorando do Luena, assinado em 2002."
+                ]
+            },
+            {
+                question: "Que conflito interno se seguiu à proclamação da independência?",
+                answer: "A Guerra Civil Angolana, que opôs sobretudo o MPLA à UNITA (com envolvimento também da FNLA), entre 1975 e 2002.",
+                options: [
+                    "A Guerra Civil Angolana, que opôs sobretudo o MPLA à UNITA (com envolvimento também da FNLA), entre 1975 e 2002.",
+                    "A Guerra Colonial contra as tropas belgas na fronteira norte.",
+                    "O conflito fronteiriço exclusivo com a Zâmbia e a República Democrática do Congo.",
+                    "A Revolta dos Colonos contra a nacionalização de empresas estatais."
+                ]
+            },
+            {
+                question: "Quem sucedeu Agostinho Neto na Presidência da República e em que ano?",
+                answer: "José Eduardo dos Santos, em 1979.",
+                options: [
+                    "José Eduardo dos Santos, em 1979.",
+                    "João Lourenço, em 2017.",
+                    "Lúcio Lara, em 1980.",
+                    "Nito Alves, em 1977."
+                ]
+            },
+            {
+                question: "O que foi o Acordo de Bicesse?",
+                answer: "Um acordo de paz assinado em 1991, em Portugal, entre o Governo angolano e a UNITA, que previa eleições multipartidárias.",
+                options: [
+                    "Um acordo de paz assinado em 1991, em Portugal, entre o Governo angolano e a UNITA, que previa eleições multipartidárias.",
+                    "Um tratado comercial assinado na Zâmbia para a exploração de diamantes.",
+                    "O pacto militar secreto de assistência mútua com a União Soviética.",
+                    "A declaração de cessar-fogo definitiva assinada na província do Moxico."
+                ]
+            },
+            {
+                question: "O que foi o Protocolo de Lusaka?",
+                answer: "Um acordo de paz assinado em 1994, na Zâmbia, entre o Governo e a UNITA, que não impediu a retoma do conflito armado.",
+                options: [
+                    "Um acordo de paz assinado em 1994, na Zâmbia, entre o Governo e a UNITA, que não impediu a retoma do conflito armado.",
+                    "O acordo de transição assinado em Portugal antes da independência de 1975.",
+                    "A convenção internacional sobre os direitos humanos ratificada em Luanda.",
+                    "O plano de reconstrução económica apoiado pelo Banco Mundial nos anos 80."
+                ]
+            },
+            {
+                question: "Quando e como terminou definitivamente a guerra civil angolana?",
+                answer: "Em 2002, após a morte de Jonas Savimbi, com a assinatura, a 4 de Abril, do Memorando de Entendimento Complementar ao Protocolo de Lusaka, no Luena.",
+                options: [
+                    "Em 2002, após a morte de Jonas Savimbi, com a assinatura, a 4 de Abril, do Memorando de Entendimento Complementar ao Protocolo de Lusaka, no Luena.",
+                    "Em 1991, com a assinatura dos Acordos de Bicesse em Portugal.",
+                    "Em 1975, imediatamente após a retirada das tropas portuguesas do território.",
+                    "Em 1994, com a implementação total do Protocolo de Lusaka."
+                ]
+            },
+            {
+                question: "Em que ano se realizaram as primeiras eleições multipartidárias em Angola?",
+                answer: "Em 1992.",
+                options: [
+                    "Em 1992.",
+                    "Em 1980.",
+                    "Em 2002.",
+                    "Em 2008."
+                ]
+            },
+            {
+                question: "Em que ano se realizaram as primeiras eleições gerais após o fim da guerra civil?",
+                answer: "Em 2008.",
+                options: [
+                    "Em 2008.",
+                    "Em 1992.",
+                    "Em 2012.",
+                    "Em 2002."
+                ]
+            },
+            {
+                question: "Quem é o atual Presidente da República de Angola?",
+                answer: "João Manuel Gonçalves Lourenço, no cargo desde 2017.",
+                options: [
+                    "João Manuel Gonçalves Lourenço, no cargo desde 2017.",
+                    "José Eduardo dos Santos, no cargo até 2022.",
+                    "António Agostinho Neto, no cargo até 1979.",
+                    "Bornito de Sousa, no cargo desde 2017."
+                ]
+            },
+            {
+                question: "Quando e onde morreu Agostinho Neto?",
+                answer: "A 10 de Setembro de 1979, em Moscovo.",
+                options: [
+                    "A 10 de Setembro de 1979, em Moscovo.",
+                    "A 11 de Novembro de 1975, em Luanda.",
+                    "A 4 de Fevereiro de 1979, em Lisboa.",
+                    "A 17 de Setembro de 1980, em Havana."
+                ]
+            },
+            {
+                question: "Que título é atribuído a Agostinho Neto na história nacional?",
+                answer: "O de Herói Nacional.",
+                options: [
+                    "O de Herói Nacional.",
+                    "O de Libertador Supremo da Pátria.",
+                    "O de Primeiro Imperador de Angola.",
+                    "O de Pai da Democracia Multipartidária."
+                ]
+            },
+            {
+                question: "Que sistema político vigorou em Angola entre 1975 e o início da década de 1990?",
+                answer: "Um sistema de partido único, sob direção do MPLA, com opção inicial pela ideologia marxista-leninista.",
+                options: [
+                    "Um sistema de partido único, sob direção do MPLA, com opção inicial pela ideologia marxista-leninista.",
+                    "Uma monarquia constitucional parlamentar apoiada pelas potências ocidentais.",
+                    "Uma democracia multipartidária com alternância regular de poder.",
+                    "Um governo militar provisório gerido diretamente por oficiais portugueses."
+                ]
+            },
+            {
+                question: "Em que ano Angola adotou formalmente o multipartidarismo?",
+                answer: "Em 1991, através de uma revisão constitucional.",
+                options: [
+                    "Em 1991, através de uma revisão constitucional.",
+                    "Em 1975, logo após a proclamação da independência.",
+                    "Em 2002, após a assinatura do Memorando do Luena.",
+                    "Em 1985, durante o congresso extraordinário do partido."
+                ]
+            },
+            {
+                question: "Qual é a origem histórica do nome “Angola”?",
+                answer: "Deriva do título “Ngola”, usado pelos soberanos do antigo Reino do Ndongo.",
+                options: [
+                    "Deriva do título “Ngola”, usado pelos soberanos do antigo Reino do Ndongo.",
+                    "Vem do nome do navegador português que descobriu a costa em 1482.",
+                    "Significa terra de abundância na língua local kikongo.",
+                    "Foi criado pelos colonizadores no século XIX por razões puramente comerciais."
+                ]
+            },
+            {
+                question: "Como era administrativamente designado o território angolano durante grande parte do período colonial?",
+                answer: "Angola Portuguesa, passando a ser classificada como Província Ultramarina de Portugal a partir de 1951.",
+                options: [
+                    "Angola Portuguesa, passando a ser classificada como Província Ultramarina de Portugal a partir de 1951.",
+                    "Protetorado Autónomo da Coroa Espanhola até ao século XX.",
+                    "Colónia Livre do Zaire e Benguela sob administração internacional.",
+                    "Território Independente do Sudoeste Africano."
+                ]
+            },
+            {
+                question: "O que foi a Batalha de Cuito Cuanavale (1987-1988)?",
+                answer: "Um confronto militar decisivo da guerra civil, envolvendo forças angolanas, cubanas e sul-africanas, com forte impacto no processo que levou ao fim do apartheid e à independência da Namíbia.",
+                options: [
+                    "Um confronto militar decisivo da guerra civil, envolvendo forças angolanas, cubanas e sul-africanas, com forte impacto no processo que levou ao fim do apartheid e à independência da Namíbia.",
+                    "A revolta inicial de 1961 organizada pelos camponeses na zona algodoeira.",
+                    "O golpe de estado militar gorado na capital no ano de 1977.",
+                    "A batalha naval que garantiu o controlo do porto de Luanda em 1975."
+                ]
+            },
+            {
+                question: "Quem foi Deolinda Rodrigues?",
+                answer: "Uma das figuras femininas de maior destaque na luta de libertação nacional, militante do MPLA.",
+                options: [
+                    "Uma das figuras femininas de maior destaque na luta de libertação nacional, militante do MPLA.",
+                    "A primeira mulher a ocupar o cargo de Ministra da Educação após 2002.",
+                    "Uma rainha guerreira do século XVII que combateu ao lado de Njinga.",
+                    "A diplomata que mediou os Acordos de Bicesse em Portugal."
+                ]
+            },
+            {
+                question: "O que se entende por “gerações da luta de libertação” em Angola?",
+                answer: "O conjunto de nacionalistas, intelectuais e combatentes que, ao longo de décadas, se organizaram e lutaram pelo fim do colonialismo português",
+                options: [
+                    "O conjunto de nacionalistas, intelectuais e combatentes que, ao longo de décadas, se organizaram e lutaram pelo fim do colonialismo português",
+                    "Apenas os jovens recrutados após a independência para o serviço militar obrigatório.",
+                    "Os partidos políticos criados exclusivamente após o ano de 2002.",
+                    "A vaga de imigrantes europeus que se estabeleceu nas fazendas do interior."
+                ]
+            },
+            {
+                question: "Que apoio externo foi determinante para o MPLA durante a guerra civil?",
+                answer: "O apoio militar e político de Cuba e da União Soviética.",
+                options: [
+                    "O apoio militar e político de Cuba e da União Soviética.",
+                    "O financiamento direto dos Estados Unidos e da África do Sul do apartheid.",
+                    "A ajuda logística fornecida exclusivamente pelas repúblicas nórdicas da Europa.",
+                    "O suporte militar prestado pelo Reino Unido e pela Bélgica."
+                ]
+            },
+            {
+                question: "Que apoio externo foi determinante para a UNITA e a FNLA durante parte do conflito?",
+                answer: "O apoio dos Estados Unidos e da África do Sul (regime do apartheid), entre outros.",
+                options: [
+                    "O apoio dos Estados Unidos e da África do Sul (regime do apartheid), entre outros.",
+                    "O envio massivo de tropas e conselheiros militares por parte de Cuba.",
+                    "O auxílio financeiro e armamentista direto da União Soviética e da China comunista.",
+                    "O suporte logístico total do bloco de Varsóvia."
+                ]
+            }
+        ];
+
+        let questions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        // Função para baralhar um array (Fisher-Yates)
+        function shuffleArray(array) {
+            let arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function initQuiz() {
+            // Baralhar a ordem das perguntas de forma aleatória
+            questions = shuffleArray(rawQuestions);
+            currentQuestionIndex = 0;
+            score = 0;
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            answered = false;
+            const q = questions[currentQuestionIndex];
+            
+            // Atualizar cabeçalho
+            document.getElementById("question-counter").innerText = `Pergunta ${currentQuestionIndex + 1} de ${questions.length}`;
+            document.getElementById("score-display").innerText = `Pontuação: ${score}`;
+            document.getElementById("question-text").innerText = q.question;
+            
+            // Esconder feedback e botão próxima
+            const feedbackEl = document.getElementById("feedback-container");
+            feedbackEl.style.display = "none";
+            document.getElementById("next-btn").style.display = "none";
+            
+            // Baralhar as opções de resposta para esta pergunta
+            const shuffledOptions = shuffleArray(q.options);
+            
+            const optionsArea = document.getElementById("options-area");
+            optionsArea.innerHTML = "";
+            
+            shuffledOptions.forEach(optionText => {
+                const btn = document.createElement("button");
+                btn.className = "option-btn";
+                btn.innerText = optionText;
+                btn.onclick = () => selectOption(btn, optionText, q.answer);
+                optionsArea.appendChild(btn);
+            });
+        }
+
+        function selectOption(button, selectedAnswer, correctAnswer) {
+            if (answered) return;
+            answered = true;
+
+            const allButtons = document.querySelectorAll(".option-btn");
+            const feedbackEl = document.getElementById("feedback-container");
+
+            // Desativar todos os botões após a seleção
+            allButtons.forEach(btn => btn.disabled = true);
+
+            if (selectedAnswer === correctAnswer) {
+                button.classList.add("correct");
+                score += 10;
+                feedbackEl.style.display = "block";
+                feedbackEl.style.backgroundColor = "#d4edda";
+                feedbackEl.style.color = "#155724";
+                feedbackEl.innerText = "Correto! 🎯";
+            } else {
+                button.classList.add("incorrect");
+                // Destacar qual era a correta
+                allButtons.forEach(btn => {
+                    if (btn.innerText === correctAnswer) {
+                        btn.classList.add("correct");
+                    }
+                });
+                feedbackEl.style.display = "block";
+                feedbackEl.style.backgroundColor = "#f8d7da";
+                feedbackEl.style.color = "#721c24";
+                feedbackEl.innerText = `Incorreto. A resposta correta é: "${correctAnswer}"`;
+            }
+
+            document.getElementById("score-display").innerText = `Pontuação: ${score}`;
+            document.getElementById("next-btn").style.display = "block";
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            const app = document.getElementById("quiz-app");
+            const maxScore = questions.length * 10;
+            let mensagem = "";
+
+            if (score === maxScore) {
+                mensagem = "Excelente! Conheces perfeitamente a história de Angola!";
+            } else if (score >= maxScore * 0.7) {
+                mensagem = "Muito bom trabalho! Tens uma sólida base sobre a história do país.";
+            } else if (score >= maxScore * 0.4) {
+                mensagem = "Bom esforço! Podes rever alguns pontos da matéria para melhorar.";
+            } else {
+                mensagem = "Continua a estudar a história nacional e tenta novamente!";
+            }
+
+            app.innerHTML = `
+                <div class="score-container">
+                    <h1>Quiz Concluído!</h1>
+                    <h2>Pontuação Final: ${score} / ${maxScore}</h2>
+                    <p>${mensagem}</p>
+                    <button id="next-btn" style="display: block;" onclick="initQuiz()">Jogar Novamente</button>
+                </div>
+            `;
+        }
+
+        // Iniciar o jogo ao carregar a página
+            window.onload = initQuiz;
+            if ("serviceWorker" in navigator) {
+
+    navigator.serviceWorker.register("service-worker.js");
+
+    }
+    </script>
+</body>
+</html>
